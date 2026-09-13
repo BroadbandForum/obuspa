@@ -65,6 +65,7 @@ SOURCES = src/core/main.c \
                     src/core/device_selftest_example.c \
                     src/core/device_iplcap.c \
                     src/core/device_time.c \
+                    src/core/device_periodic_stats.c \
                     src/core/uptime.c \
                     src/core/rfc1123.c \
                     src/core/database.c \

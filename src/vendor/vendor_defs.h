@@ -150,6 +150,7 @@
 //#define REMOVE_DEVICE_SECURITY           // Removes all certificate and TLS related code. Removes DM elements Device.Security, Device.LocalAgent.Certificate and ControllerTrust Challenge/Response mechanism
 //#define REMOVE_DEVICE_SECURITY_CERTIFICATE    // Removes Device.Security.Certificate and Device.Security from the core data model
 //#define REMOVE_SELF_TEST_DIAG_EXAMPLE    // Removes Self Test diagnostics example code
+//#define REMOVE_DEVICE_PERIODIC_STATS     // Removes Device.PeriodicStatistics from the core data model
 #define REMOVE_IP_CAPACITY_DIAG          // Removes Device.IP.Diagnostics.IPLayerCapacity() from the core data model
 
 //#define DONT_SORT_GET_INSTANCES          // Disables the sorting of data model paths returned in a GetInstancesResponse. Useful for slow devices supporting large data models.
@@ -226,6 +227,17 @@
 #define BULKDATA_CONNECT_TIMEOUT 30   // Timeout (in seconds) when attempting to connect to a bulk data collection server
 #define BULKDATA_TOTAL_TIMEOUT   60   // Total timeout (in seconds) to connect and send to a bulk data collection server
                                       // BULKDATA_TOTAL_TIMEOUT includes BULKDATA_CONNECT_TIMEOUT, so should be larger than it.
+
+//-----------------------------------------------------------------------------------------
+// Defines for Periodic Statistics (Device.PeriodicStatistics)
+// NOTE: Some of these integer values are converted to string literals by C-preprocessor for registering parameter defaults
+//       So these values must be simple ints, and must not contain brackets etc
+#define PERIODIC_STATS_MAX_SAMPLE_SETS 5             // Maximum number of sample sets supported
+#define PERIODIC_STATS_MIN_SAMPLE_INTERVAL 1         // Minimum supported sample interval, in seconds (Device.PeriodicStatistics.MinSampleInterval)
+#define PERIODIC_STATS_MAX_REPORT_SAMPLES 100        // Maximum number of samples stored for each statistic (Device.PeriodicStatistics.MaxReportSamples)
+                                                     // NOTE: All samples of a statistic must fit in a value of MAX_DM_VALUE_LEN characters when read
+#define PERIODIC_STATS_INTERNAL_SAMPLE_INTERVAL 60   // Interval (in seconds) at which parameters are read within a sample interval, when a
+                                                     // parameter's CalculationMode is Minimum, Maximum or Average
 
 //-----------------------------------------------------------------------------------------
 // Uncomment the following define to ensure that DM_LONG and DM_ULONG values are represented with full precision

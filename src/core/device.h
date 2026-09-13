@@ -346,6 +346,13 @@ void DEVICE_BULKDATA_AllowConnect(void);
 #ifndef REMOVE_IP_CAPACITY_DIAG
 int DEVICE_IPLCAP_Init(void);
 #endif
+#ifndef REMOVE_DEVICE_PERIODIC_STATS
+int DEVICE_PERIODIC_STATS_Init(void);
+int DEVICE_PERIODIC_STATS_Start(void);
+void DEVICE_PERIODIC_STATS_Stop(void);
+void DEVICE_PERIODIC_STATS_NotifyControllerDeleted(int cont_instance);
+void DEVICE_PERIODIC_STATS_AllowConnect(void);
+#endif
 #ifndef REMOVE_SELF_TEST_DIAG_EXAMPLE
 int DEVICE_SELF_TEST_Init(void);
 #endif
