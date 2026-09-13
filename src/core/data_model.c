@@ -239,6 +239,10 @@ int DATA_MODEL_Init(void)
     err |= DEVICE_IPLCAP_Init();
 #endif
 
+#ifndef REMOVE_DEVICE_PERIODIC_STATS
+    err |= DEVICE_PERIODIC_STATS_Init();
+#endif
+
 
 #ifndef REMOVE_SELF_TEST_DIAG_EXAMPLE
     // Register data model parameters used by the Self Test Diagnostics example code
@@ -394,6 +398,10 @@ int DATA_MODEL_Start(void)
     err |= DEVICE_BULKDATA_Start();
 #endif
 
+#ifndef REMOVE_DEVICE_PERIODIC_STATS
+    err |= DEVICE_PERIODIC_STATS_Start();  // NOTE: This must come after DEVICE_CONTROLLER_Start(), as it calculates the role of the controller which created each sample set
+#endif
+
 
 
 #ifndef REMOVE_USP_BROKER
@@ -457,6 +465,9 @@ void DATA_MODEL_Stop(void)
 #endif
 #ifndef REMOVE_DEVICE_BULKDATA
     DEVICE_BULKDATA_Stop();
+#endif
+#ifndef REMOVE_DEVICE_PERIODIC_STATS
+    DEVICE_PERIODIC_STATS_Stop();
 #endif
     DEVICE_CTRUST_Stop();
 #ifndef REMOVE_DEVICE_SECURITY

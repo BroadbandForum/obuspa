@@ -1660,6 +1660,9 @@ void DEVICE_CONTROLLER_StartAllMtpClients(void)
     {
         UpdateNextPeriodicTime();
         DEVICE_MTP_StartMtpServers();
+#ifndef REMOVE_DEVICE_PERIODIC_STATS
+        DEVICE_PERIODIC_STATS_AllowConnect();
+#endif
     }
 
     // If not allowed to connect, then start a sync timer to periodically determine when they can connect
@@ -1920,6 +1923,10 @@ void AllowConnectOnAllMtpClients(void)
 
 #ifndef REMOVE_DEVICE_BULKDATA
     DEVICE_BULKDATA_AllowConnect();
+#endif
+
+#ifndef REMOVE_DEVICE_PERIODIC_STATS
+    DEVICE_PERIODIC_STATS_AllowConnect();
 #endif
 }
 
@@ -2665,10 +2672,13 @@ int Notify_ControllerDeleted(dm_req_t *req)
     // Delete the controller from the array
     DestroyController(cont);
 
-    // Delete all subscriptions and bulk data profiles owned by this controller
+    // Delete all subscriptions, bulk data profiles and periodic statistics sample sets owned by this controller
     DEVICE_SUBSCRIPTION_NotifyControllerDeleted(inst1);
 #ifndef REMOVE_DEVICE_BULKDATA
     DEVICE_BULKDATA_NotifyControllerDeleted(inst1);
+#endif
+#ifndef REMOVE_DEVICE_PERIODIC_STATS
+    DEVICE_PERIODIC_STATS_NotifyControllerDeleted(inst1);
 #endif
 
 #ifdef ENABLE_MQTT
