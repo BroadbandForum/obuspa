@@ -284,10 +284,11 @@ void ResetPsParamCollection(ps_param_t *pp);
 void ClearPsParamStats(ps_param_t *pp, int old_num_stats, int new_num_stats);
 void DropOldestSamples(ps_sample_set_t *ss, int num_to_drop);
 void DiscardSamples(ps_sample_set_t *ss);
-void SendPushEvent(ps_sample_set_t *ss);
+int SendPushEvent(ps_sample_set_t *ss);
 int CalcSampleSetCombinedRole(ps_sample_set_t *ss, combined_role_t **role, combined_role_t *combined_role, int *cont_instance);
 bool NeedsInternalSampling(ps_sample_set_t *ss);
 int ScheduleNextTick(ps_sample_set_t *ss);
+bool IsFetchBoundary(ps_sample_set_t *ss, time_t end_time);
 unsigned CalcWaitTimeToNextInterval(time_t interval, time_t time_reference);
 void FormatNumber(double value, char *buf, int len);
 int AppendToList(char *buf, int len, int *pos, char *item, int index);
@@ -1568,7 +1569,7 @@ int ForceCollection(dm_req_t *req, char *command_key, kv_vector_t *input_args, k
     // Read the parameters now, store the partial sample and send it
     now = time(NULL);
     PreviewSample(ss, now);
-    SendPushEvent(ss);
+    err = SendPushEvent(ss);
 
     // Stop collection again, if it was only started for this command
     // NOTE: The stored sample is retained until collection is next enabled
@@ -1578,7 +1579,7 @@ int ForceCollection(dm_req_t *req, char *command_key, kv_vector_t *input_args, k
         ss->is_enabled = false;
     }
 
-    return USP_ERR_OK;
+    return err;
 }
 
 /*********************************************************************//**
@@ -2393,7 +2394,6 @@ void CompleteInterval(ps_sample_set_t *ss)
     int i;
     time_t end_time;
     time_t now;
-    time_t fetch_interval;
     unsigned wait_time;
 
     // Store the statistics for the sample interval
@@ -2404,8 +2404,7 @@ void CompleteInterval(ps_sample_set_t *ss)
     // Send a Push! event if the end of this sample interval is a multiple of the fetch interval from the time reference
     if (ss->fetch_samples <= ss->report_samples)
     {
-        fetch_interval = (time_t)ss->fetch_samples * (time_t)ss->sample_interval;
-        if (((end_time - ss->effective_time_reference) % fetch_interval) == 0)
+        if (IsFetchBoundary(ss, end_time))
         {
             SendPushEvent(ss);
         }
@@ -2725,10 +2724,10 @@ void DiscardSamples(ps_sample_set_t *ss)
 **
 ** \param   ss - pointer to sample set
 **
-** \return  None
+** \return  USP_ERR_OK if the event was processed, otherwise an error
 **
 **************************************************************************/
-void SendPushEvent(ps_sample_set_t *ss)
+int SendPushEvent(ps_sample_set_t *ss)
 {
     int i;
     int err;
@@ -2745,14 +2744,14 @@ void SendPushEvent(ps_sample_set_t *ss)
     // Exit if USP notifications cannot be sent yet (the Boot! event has not been sent)
     if (DM_EXEC_IsNotificationsEnabled() == false)
     {
-        return;
+        return USP_ERR_OK;
     }
 
     // Exit if unable to determine which controller to send the event to
     err = CalcSampleSetCombinedRole(ss, &role, &combined_role, &cont_instance);
     if (err != USP_ERR_OK)
     {
-        return;
+        return err;
     }
 
     // Form the event arguments, one set for each enabled parameter
@@ -2796,10 +2795,12 @@ void SendPushEvent(ps_sample_set_t *ss)
 
     USP_SNPRINTF(path, sizeof(path), "%s.%d.Push!", SAMPLE_SET_ROOT, ss->instance);
     DEVICE_SUBSCRIPTION_ProcessAllEventCompleteSubscriptions(path, &event_args, cont_instance);
+    err = USP_ERR_OK;
 
 exit:
     USP_ARG_Destroy(&event_args);
     USP_FREE(buf);
+    return err;
 }
 
 /*********************************************************************//**
@@ -2919,6 +2920,35 @@ int ScheduleNextTick(ps_sample_set_t *ss)
     }
 
     return SYNC_TIMER_Reload(ProcessSampleSet, ss->instance, next_time);
+}
+
+/*********************************************************************//**
+**
+** IsFetchBoundary
+**
+** Determines whether an interval end is aligned with the configured fetch interval
+** This avoids multiplying SampleInterval by FetchSamples, which can overflow time_t.
+**
+** \param   ss - pointer to sample set
+** \param   end_time - end of the completed sample interval
+**
+** \return  true if a Push! event is due
+**
+**************************************************************************/
+bool IsFetchBoundary(ps_sample_set_t *ss, time_t end_time)
+{
+    time_t elapsed;
+    time_t interval_number;
+
+    elapsed = end_time - ss->effective_time_reference;
+    USP_ASSERT((elapsed % ss->sample_interval) == 0);
+    interval_number = elapsed / ss->sample_interval;
+    if ((interval_number % ss->fetch_samples) == 0)
+    {
+        return true;
+    }
+
+    return false;
 }
 
 /*********************************************************************//**
