@@ -80,6 +80,7 @@
 typedef struct
 {
     int request_instance;   // Instance number of this operation in the Device.LocalAgent.Request table
+    char *role;             // Direction of the test ("Sender" or "Receiver"), echoed in the output arguments
     str_vector_t argv;      // Arguments to pass to udpst
 } iplcap_input_cond_t;
 
@@ -145,6 +146,7 @@ static char *iplcap_input_args[] =
 // Array of valid output arguments
 static char *iplcap_output_args[] =
 {
+    "Role",
     "Status",
     "StatusCode",
     "StatusMessage",
@@ -357,10 +359,12 @@ int IPLCap_Operate(dm_req_t *req, kv_vector_t *input_args, int instance)
     // Exit if Role is invalid
     if (strcmp(role, "Sender")==0)
     {
+        cond->role = "Sender";
         STR_VECTOR_Add(&cond->argv, "-u");
     }
     else if (strcmp(role, "Receiver")==0)
     {
+        cond->role = "Receiver";
         STR_VECTOR_Add(&cond->argv, "-d");
     }
     else
@@ -525,11 +529,21 @@ int IPLCap_Operate(dm_req_t *req, kv_vector_t *input_args, int instance)
         goto exit;
     }
 
-    // Exit if unable to get AuthenticationKeyID
-    err = USP_ARG_GetInt(input_args, "AuthenticationKeyID", INVALID, &auth_key_id);
+    // Exit if unable to get AuthenticationKeyId
+    // older versions of this code only read 'AuthenticationKeyID', so that spelling is also accepted for backwards compatibility
+    err = USP_ARG_GetInt(input_args, "AuthenticationKeyId", INVALID, &auth_key_id);
     if (err != USP_ERR_OK)
     {
         goto exit;
+    }
+
+    if (auth_key_id == INVALID)
+    {
+        err = USP_ARG_GetInt(input_args, "AuthenticationKeyID", INVALID, &auth_key_id);
+        if (err != USP_ERR_OK)
+        {
+            goto exit;
+        }
     }
 
     // Exit if AuthenticationKeyID is not in range
@@ -584,7 +598,7 @@ int IPLCap_Operate(dm_req_t *req, kv_vector_t *input_args, int instance)
             IPLCap_AddCmdArgs(&cond->argv, "-y", "%d", auth_key_id);
             IPLCap_AddCmdArgs(&cond->argv, "-a", "%s", key);
         }
-        else if ((*auth_code == '\0') && (auth_key_id != INVALID) && (*auth_key_file |= '\0'))
+        else if ((*auth_code == '\0') && (auth_key_id != INVALID) && (*auth_key_file != '\0'))
         {
             // If both AuthenticationKeyID and AuthenticationKeyFileLocation are provided, but AuthenticationCode
             // is not provided, the client uses the AuthenticationKeyID as key ID along with AuthenticationKeyFileLocation
@@ -1082,6 +1096,10 @@ int IPLCap_SaveResults(iplcap_input_cond_t *cond, iplcap_output_res_t *res, kv_v
     char buf[512];
     int len;
     int err;
+
+    // Echo the direction that was measured, so that Sender and Receiver results can be distinguished by the controller
+    // (udpst itself does not report the direction in its JSON output)
+    USP_ARG_Add(output_args, "Role", cond->role);
 
     // Exit if unable to parse the JSON formatted output
     root = json_decode(res->json);
