@@ -114,6 +114,9 @@
 // Location of OB-UDP-ST (speed test) executable
 #define UDPST_PATH "/opt/udpst"
 
+// Location of ping executable used by Device.IP.Diagnostics.IPPing()
+#define PING_PATH "/bin/ping"
+
 //-----------------------------------------------------------------------------------------
 // Definitions associated with grouped parameter get/set
 // Each group represents a software component that can set/get a list of data model parameters in a single operation via RPC/messaging
@@ -151,6 +154,7 @@
 //#define REMOVE_DEVICE_SECURITY_CERTIFICATE    // Removes Device.Security.Certificate and Device.Security from the core data model
 //#define REMOVE_SELF_TEST_DIAG_EXAMPLE    // Removes Self Test diagnostics example code
 #define REMOVE_IP_CAPACITY_DIAG          // Removes Device.IP.Diagnostics.IPLayerCapacity() from the core data model
+//#define REMOVE_IPPING_DIAG               // Removes Device.IP.Diagnostics.IPPing() from the core data model
 
 //#define DONT_SORT_GET_INSTANCES          // Disables the sorting of data model paths returned in a GetInstancesResponse. Useful for slow devices supporting large data models.
 

@@ -239,6 +239,7 @@ int Get_BulkDataGlobalStatus(dm_req_t *req, char *buf, int len);
 int Get_BulkDataProfileStatus(dm_req_t *req, char *buf, int len);
 int ProcessBulkDataProfileAdded(int instance);
 void ProcessBulkDataProfileDeleted(bulkdata_profile_t *bp);
+int BulkDataProfile_ForceCollection(dm_req_t *req, char *command_key, kv_vector_t *input_args, kv_vector_t *output_args);
 int bulkdata_stop_profile(bulkdata_profile_t *bp);
 void bulkdata_process_profile(int id);
 void bulkdata_process_profile_http(bulkdata_profile_t *bp);
@@ -320,6 +321,7 @@ int DEVICE_BULKDATA_Init(void)
     err |= USP_REGISTER_DBParam_ReadWrite("Device.BulkData.Profile.{i}.ReportingInterval", "86400", Validate_BulkDataReportingInterval, NotifyChange_BulkDataReportingInterval, DM_UINT);
     err |= USP_REGISTER_DBParam_ReadWrite("Device.BulkData.Profile.{i}.TimeReference", UNKNOWN_TIME_STR, NULL, NotifyChange_BulkDataTimeReference, DM_DATETIME);
     err |= USP_REGISTER_DBParam_ReadOnlyAuto("Device.BulkData.Profile.{i}.Controller", GetAuto_BulkDataController, DM_STRING);
+    err |= USP_REGISTER_SyncOperation("Device.BulkData.Profile.{i}.ForceCollection()", BulkDataProfile_ForceCollection);
 
     // Device.BulkData.Profile.{i}.Parameter.{i}
     err |= USP_REGISTER_Object("Device.BulkData.Profile.{i}.Parameter.{i}", NULL, NULL, NULL,
@@ -1564,6 +1566,46 @@ void ProcessBulkDataProfileDeleted(bulkdata_profile_t *bp)
 
     // Mark slot as not in use
     bp->profile_id = INVALID;
+}
+
+/*********************************************************************//**
+**
+** BulkDataProfile_ForceCollection
+**
+** Sync operation handler for Device.BulkData.Profile.{i}.ForceCollection()
+**
+** Start the bulk data collection and transmission as defined in this profile immediately,
+** regardless of the current values of the Enable and ReportingInterval parameters.
+**
+** This command can be used for testing of the bulk data collection mechanism and profile
+** but also to preempt any regular schedule without affecting it.
+**
+** \param   req - pointer to structure identifying the operation in the data model
+** \param   command_key - not used, the command doesn't have a command key field
+** \param   input_args - not used, the command doesn't receive parameters
+** \param   output_args - not used, the command doesn't return values
+**
+** \return  USP_ERR_OK if successful
+**          USP_ERR_COMMAND_FAILURE if Device.BulkData.Enable is false
+**
+**************************************************************************/
+int BulkDataProfile_ForceCollection(dm_req_t *req, char *command_key, kv_vector_t *input_args, kv_vector_t *output_args)
+{
+    bulkdata_profile_t *bp;
+
+    bp = bulkdata_find_profile(inst1);
+    USP_ASSERT(bp != NULL);
+
+    // Exit if global enable is not enabled
+    if (global_enable == false)
+    {
+        return USP_ERR_COMMAND_FAILURE;
+    }
+
+    // Start the bulk data collection and transmission
+    bulkdata_process_profile(bp->profile_id);
+
+    return USP_ERR_OK;
 }
 
 /*********************************************************************//**

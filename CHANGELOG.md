@@ -1,5 +1,22 @@
 # OB-USP-AGENT Changelog
 
+## 2026-12-16 v11.0.8: Bug fixes, support for IP ping and BulkData ForceCollection
+
+### Added
+- Add SIGINT to SIGTERM handler
+- Add support for Device.BulkData.Profile.{i}.ForceCollection()
+- Add support for Device.IP.Diagnostics.IPPing()
+
+### Fixed
+- With FD_PASSING_EXPERIMENTAL, SendUdsFrames() does not track the bytes already
+  sent; after a partial sendmsg() it resends the whole frame, corrupting the UDS
+  stream.  Track tx_bytes_sent in the FD-passing path, send only the remaining
+  bytes, and attach SCM_RIGHTS only to the first chunk.
+- Compiler warning due to fd_res_exceeded comparison between boolean and pointer
+- When deleting a controller trust role, check each controller and remove any 
+  matching assigned roles
+
+
 ## 2026-07-24 v11.0.7
 ### Added
 - CODING_GUIDELINES.md

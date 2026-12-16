@@ -445,6 +445,10 @@ int DM_EXEC_Init(void)
     {
         return USP_ERR_INTERNAL_ERROR;
     }
+    if (sigaction(SIGINT, &sa, NULL) == -1)
+    {
+        return USP_ERR_INTERNAL_ERROR;
+    }
 
     return USP_ERR_OK;
 }
@@ -2638,7 +2642,7 @@ Usp__Msg *IsMatchingMsgId(dm_exec_msg_t *msg, char *msg_id, char *responder, Usp
 
 #ifdef FD_PASSING_EXPERIMENTAL
     // If source of message is UDS protocol - extract file descriptors key
-    if ((fd_key != NULL) && (fd_res_exceeded==true) && (pur->mtp_conn.protocol == kMtpProtocol_UDS))
+    if ((fd_key != NULL) && (fd_res_exceeded != NULL) && (pur->mtp_conn.protocol == kMtpProtocol_UDS))
     {
         (*fd_key) = pur->mtp_conn.uds.fd_key;
         (*fd_res_exceeded) = pur->mtp_conn.uds.fd_res_exceeded;

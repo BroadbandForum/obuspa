@@ -1175,6 +1175,9 @@ int Notify_CTrustRoleDeleted(dm_req_t *req)
 
     FreeRole(role);
 
+   // Ensure that this role is removed from Controller.{i}.AssignedRole
+    DEVICE_CONTROLLER_ProcessRoleDeleted(inst1);
+
     // NOTE: There is no need to schedule the permissions being updated, since as this role is deleted, no permissions will be granted
 
     return USP_ERR_OK;

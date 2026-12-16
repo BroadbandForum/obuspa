@@ -876,6 +876,43 @@ void DEVICE_CONTROLLER_GetCombinedRoleByEndpointId(char *endpoint_id, int role_i
     combined_role->inherited_index = DEVICE_CTRUST_RoleInstanceToIndex(cont->inherited_instance);
 }
 
+/*********************************************************************//**
+**
+** DEVICE_CONTROLLER_ProcessRoleDeleted
+**
+** Updates the AssignedRole parameter for every Controller, after the specified role has been deleted
+**
+** \param   role_instance - instance of deleted role in Device.LocalAgent.ControllerTrust.Role.{i}
+**
+** \return  None
+**
+**************************************************************************/
+void DEVICE_CONTROLLER_ProcessRoleDeleted(int role_instance)
+{
+    int i;
+    controller_t *cont;
+    char path[MAX_DM_PATH];
+
+    // Iterate over all controllers
+    for (i=0; i<MAX_CONTROLLERS; i++)
+    {
+        // Skip if entry is unused
+        cont = &controllers[i];
+        if (cont->instance == INVALID)
+        {
+            continue;
+        }
+
+        // Remove the role from AssignedRole (since the role has been deleted)
+        // NOTE: We can set the value to empty since this code does not support more than one role in AssignedRole
+        if (cont->assigned_instance == role_instance)
+        {
+            USP_SNPRINTF(path, sizeof(path), "%s.%d.AssignedRole", device_cont_root, cont->instance);
+            DATA_MODEL_SetParameterValue(path, "", 0);
+        }
+    }
+}
+
 #ifndef DISABLE_STOMP
 /*********************************************************************//**
 **

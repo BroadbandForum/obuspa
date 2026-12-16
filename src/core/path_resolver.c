@@ -420,6 +420,7 @@ int PATH_RESOLVER_ValidatePath(char *path, subs_notify_t notify_type)
     {
         case kSubNotifyType_OperationComplete:
             // OperationComplete subscriptions must end in '()'
+            // NOTE: This restriction is necessary because the code has been written assuming this limitation. The limitation is necessary because partial paths that span more than one USP Service are not supported  (other than 'Device.')
             if (strcmp(&last_segment[len-2], "()") != 0)
             {
                 USP_ERR_SetMessage("%s: ReferenceList '%s' should end in '()' for NotifType=OperationComplete", __FUNCTION__, path);
@@ -433,6 +434,7 @@ int PATH_RESOLVER_ValidatePath(char *path, subs_notify_t notify_type)
 
         case kSubNotifyType_Event:
             // USP Event subscriptions must end in '!'
+            // NOTE: This restriction is necessary because the code has been written assuming this limitation. The limitation is necessary because partial paths that span more than one USP Service are not supported (other than 'Device.')
             if (last_segment[len-1] != '!')
             {
                 USP_ERR_SetMessage("%s: ReferenceList '%s' should end in '!' for NotifType=Event", __FUNCTION__, path);

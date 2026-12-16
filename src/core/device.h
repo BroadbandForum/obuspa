@@ -242,6 +242,7 @@ e2e_session_t *DEVICE_CONTROLLER_FindE2ESessionByEndpointId(char *endpoint_id);
 #endif
 int DEVICE_CONTROLLER_GetCombinedRoleByInstance(int instance, combined_role_t *combined_role);
 void DEVICE_CONTROLLER_GetCombinedRoleByEndpointId(char *endpoint_id, int role_instance, mtp_protocol_t protocol, combined_role_t *combined_role);
+void DEVICE_CONTROLLER_ProcessRoleDeleted(int role_instance);
 void DEVICE_CONTROLLER_SetRolesFromStomp(int stomp_instance, int role_instance);
 int DEVICE_CONTROLLER_GetSubsRetryParams(char *endpoint_id, unsigned *min_wait_interval, unsigned *interval_multiplier);
 void DEVICE_CONTROLLER_GetMqttControllerTopics(int mqtt_instance, kv_vector_t *controller_topics);
@@ -345,6 +346,9 @@ void DEVICE_BULKDATA_NotifyControllerDeleted(int cont_instance);
 void DEVICE_BULKDATA_AllowConnect(void);
 #ifndef REMOVE_IP_CAPACITY_DIAG
 int DEVICE_IPLCAP_Init(void);
+#endif
+#ifndef REMOVE_IPPING_DIAG
+int DEVICE_IPPING_Init(void);
 #endif
 #ifndef REMOVE_SELF_TEST_DIAG_EXAMPLE
 int DEVICE_SELF_TEST_Init(void);
