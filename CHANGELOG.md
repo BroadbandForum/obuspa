@@ -1,5 +1,7 @@
 # OB-USP-AGENT Changelog
 
+## 2026-12-17 v11.0.9: Correct version number
+
 ## 2026-12-16 v11.0.8: Bug fixes, support for IP ping and BulkData ForceCollection
 
 ### Added
